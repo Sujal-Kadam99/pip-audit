@@ -25,6 +25,12 @@ All versions prior to 0.0.9 are untracked.
 * Deduplicate vulnerability results that share the same PYSEC identifier.
   ([#1068](https://github.com/pypa/pip-audit/issues/1068))
 
+* Duplicate requirements under `--disable-pip` are now detected using
+  canonicalized (PEP 503) package names, so duplicates whose names differ
+  only in case or `-`/`_`/`.` separators are deduplicated (or rejected when
+  their specifiers conflict) instead of being audited twice
+  ([#662](https://github.com/pypa/pip-audit/issues/662))
+
 ## Changed
 
 * The minimum version of Python is now 3.11
