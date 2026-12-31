@@ -580,6 +580,32 @@ def test_requirement_source_disable_pip_duplicate_dependencies_diff_specifier(re
         list(source.collect())
 
 
+def test_requirement_source_disable_pip_duplicate_dependencies_canonical_name(req_file):
+    # Names that differ only in case or in `-`/`_`/`.` separators are the
+    # same package (PEP 503), so duplicates with extras should be
+    # deduplicated just like exact-name duplicates.
+    source = _init_requirement(
+        [(req_file(), "Dash==2.7.1\ndash[compress]==2.7.1\nmy_pkg==1.0\nmy-pkg[extra]==1.0")],
+        disable_pip=True,
+        no_deps=True,
+    )
+    specs = list(source.collect())
+    assert len(specs) == 2
+
+
+def test_requirement_source_disable_pip_duplicate_dependencies_canonical_name_conflict(req_file):
+    # The same canonical-name duplicate with conflicting specifiers is a
+    # badly resolved requirements file and must be rejected, not audited
+    # as two different packages.
+    source = _init_requirement(
+        [(req_file(), "Dash==1.0\ndash[compress]==2.0")],
+        disable_pip=True,
+        no_deps=True,
+    )
+    with pytest.raises(DependencySourceError):
+        list(source.collect())
+
+
 def test_requirement_source_no_double_open(monkeypatch, req_file):
     source = _init_requirement([(req_file(), "flask==2.0.1")])
 
