@@ -233,10 +233,10 @@ class RequirementSource(DependencySource):
                 and (req.marker is None or req.marker.evaluate())
                 and req.req is not None
             ):
-                duplicate_req_specifier = req_specifiers.get(req.name)
+                duplicate_req_specifier = req_specifiers.get(canonicalize_name(req.name))
 
-                if not duplicate_req_specifier:
-                    req_specifiers[req.name] = req.specifier
+                if duplicate_req_specifier is None:
+                    req_specifiers[canonicalize_name(req.name)] = req.specifier
 
                 elif duplicate_req_specifier != req.specifier:
                     raise RequirementFixError(
@@ -323,10 +323,10 @@ class RequirementSource(DependencySource):
             if req.marker is not None and not req.marker.evaluate():
                 continue
 
-            duplicate_req_specifier = req_specifiers.get(req.name)
+            duplicate_req_specifier = req_specifiers.get(canonicalize_name(req.name))
 
-            if not duplicate_req_specifier:
-                req_specifiers[req.name] = req.specifier
+            if duplicate_req_specifier is None:
+                req_specifiers[canonicalize_name(req.name)] = req.specifier
 
             # We have a duplicate requirement for the same package
             # but different specifiers, meaning a badly resolved requirements.txt
